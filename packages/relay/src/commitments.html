@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Ground Control | Today</title>
+<style>
+:root{font:15px/1.45 system-ui,sans-serif;color:#1b302c;background:#f5f5ef;--muted:#52665e;--line:#d4dbd1;--surface:#fffef9;--accent:#2b604e;--shadow:#273e3030}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a{color:inherit}button{cursor:pointer}button:disabled{opacity:.56;cursor:default}a{text-underline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #577a67;outline-offset:3px}[hidden]{display:none!important}
+header{background:#1a302b;color:#f5f4e8}.bar,main{width:min(1540px,100%);margin:auto;padding-inline:clamp(16px,4vw,56px)}.bar{min-height:73px;display:flex;align-items:center;gap:22px;justify-content:space-between;flex-wrap:wrap}.brand{font-weight:650;font-size:16px;letter-spacing:.01em}.tabs{display:flex;gap:4px;padding:4px;border:1px solid #698579;border-radius:8px}.tabs button{border:0;background:transparent;padding:7px 15px;border-radius:5px;color:#dde6dc}.tabs button[aria-pressed=true]{color:#172e26;background:#edf1e5;font-weight:650}.history{color:#d6e1d6;font-size:13px}
+main{padding-bottom:60px}.heading{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:38px 0 23px}.heading h1{font:normal clamp(34px,5vw,59px)/1 Georgia,serif;letter-spacing:-.047em;margin:0}.heading p{color:var(--muted);font-size:13px;margin:11px 0 0}.bar-actions{display:flex;align-items:center;gap:8px}.primary,.secondary{border-radius:6px;padding:9px 13px;font-weight:620}.primary{background:var(--accent);border:1px solid transparent;color:#fff}.secondary{background:#fffef9;border:1px solid #bdcbbf}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,218px);gap:18px;align-items:start}.board,.queue{background:var(--surface);border:1px solid var(--line);border-radius:9px;overflow:hidden}.empty{padding:38px 24px;color:var(--muted);min-height:160px}.grid{display:grid;grid-template-columns:minmax(118px,.84fr) repeat(5,minmax(100px,1fr))}.grid>*{min-width:0;border-bottom:1px solid var(--line)}.grid>*:nth-last-child(-n+6){border-bottom:0}.label,.area,.cell{padding:10px 9px}.label{border-right:1px solid var(--line);min-height:65px;background:#f2f4ec;font-size:12px;font-weight:650}.label small{display:block;font-size:10px;color:var(--muted);margin-top:4px;font-weight:400}.area{font-size:13px;font-weight:650;background:#ecf0e7;overflow-wrap:anywhere}.cell{border-left:1px solid #e0e5dc;min-height:73px;background:#fffef9;display:flex;flex-direction:column;gap:6px}.cell[data-lane=with-you]{background:#fbf3e4}.cell[data-lane=needs-check]{background:#faf1ef}.ticket{width:100%;display:block;text-align:left;border:1px solid transparent;min-height:43px;background:#ebf0e6;padding:8px 7px;border-radius:5px;overflow-wrap:anywhere;font-size:12px;font-weight:630}.ticket:hover{border-color:#779285}.ticket[data-lane=with-you]{background:#f3e3bd;border-left:3px solid #a26b2a}.ticket[data-lane=ground]{background:#dfebee}.ticket[data-lane=verified]{background:#dcf0e3}.ticket[data-lane=needs-check]{background:#efdedb;border-left:3px solid #9a675e}.ticket small{display:block;color:#405b51;margin-top:4px;font-weight:400}
+.queue{padding:13px 14px}.queue h2{font-size:14px;margin:0 0 7px}.queue p{margin:7px 0 2px;font-size:12px;color:var(--muted)}.queue ul{list-style:none;margin:0;padding:0}.queue li{border-top:1px solid var(--line);padding-top:7px;margin-top:7px}.queue button{background:transparent;border:0;padding:0;text-align:left;font-size:12px;font-weight:620}.queue small{display:block;font-size:11px;color:var(--muted);margin-top:3px}.queue a{font-size:11px;display:inline-block;margin-top:9px}.message{color:#745047;font-size:13px;margin:0 0 14px}.activity-note{padding:12px;background:#edf1e6;border-radius:6px;font-size:13px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);width:min(630px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:23px;color:inherit;box-shadow:0 16px 55px var(--shadow)}dialog::backdrop{background:#1a302b70}.card-head{display:flex;justify-content:space-between;align-items:start;gap:14px}.card-head h2{font:normal 32px/1.1 Georgia,serif;margin:4px 0 12px}.close{border:1px solid var(--line);border-radius:5px;background:#f2f4ea;padding:2px 10px;font-size:22px;line-height:1.3}.eyebrow{font-size:11px;color:var(--muted);margin:0 0 4px}.form{display:grid;gap:9px}.form label,details label{display:block;font-size:12px;font-weight:620}.form input,.form textarea,.form select,details textarea{display:block;width:100%;margin-top:3px;border:1px solid #acbeb0;background:#fffefa;color:inherit;padding:7px 9px;border-radius:5px}.form textarea,details textarea{min-height:62px;resize:vertical}.form .inline{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card-section{padding:12px 0;border-top:1px solid var(--line)}.card-section h3{font-size:13px;margin:0 0 5px}.card-section p{font-size:14px;margin:0;color:#40574e;white-space:pre-wrap;overflow-wrap:anywhere}.card-section a{display:inline-block;margin-top:5px;font-size:13px;color:#285643;overflow-wrap:anywhere}.buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.card-error{color:#934c41;font-size:13px;margin:9px 0}.card-links{display:flex;gap:11px;align-items:center;flex-wrap:wrap}.result-link{font-weight:650}.card-state{font-size:12px;color:var(--muted);margin:0 0 12px}summary{cursor:pointer;font-size:13px;font-weight:630}
+@media(max-width:1120px){.layout{grid-template-columns:minmax(0,1fr)}.queue{grid-row:1;display:flex;align-items:center;gap:11px;flex-wrap:wrap}.queue h2,.queue p,.queue a{margin:0}.queue ul{display:flex;gap:12px;flex-wrap:wrap}.queue li{padding:0;margin:0;border:0}.queue:has(li) h2{align-self:start}}
+@media(max-width:710px){.bar{gap:8px;padding-top:11px;padding-bottom:11px}.brand{width:100%}.heading{padding-top:26px;align-items:start}.heading h1{font-size:35px}.heading p{max-width:30ch}.heading .primary{font-size:12px;white-space:nowrap;padding:8px}.grid{display:block}.label,.cell:empty{display:none}.area{padding:8px 12px;border-bottom:1px solid var(--line)!important}.cell{padding:5px 11px;border:0;min-height:0}.cell:not(:empty)::before{content:attr(data-label);font-size:10px;color:var(--muted);font-weight:650}.cell:nth-of-type(6n+3):not(:empty){padding-top:9px}.grid>*:nth-last-child(-n+6){border-bottom:revert}.form .inline{grid-template-columns:1fr}}
+.pickup-control{padding-top:3px}.pickup-action{padding:3px 2px;border:0;background:none;text-align:left;color:#2b604e;text-decoration:underline;text-underline-offset:3px;font-size:11px;font-weight:650}.pickup-feedback{display:block;color:#52665e;font-size:11px}.pickup-fallback{display:block;width:100%;margin-top:6px;min-height:95px;resize:vertical;font-size:12px}.card-pickup{margin:0 0 12px}.card-pickup .pickup-action{font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand">Ground Control</div><div class="tabs" aria-label="Board view"><button id="work" type="button" aria-pressed="true">Work</button><button id="personal" type="button" aria-pressed="false">Personal</button></div><a class="history" href="/dashboards">Project dashboards</a></div></header>
+<main>
+<section class="heading"><div><h1>Today</h1><p id="summary">Loading the board…</p></div><div class="bar-actions"><button type="button" class="primary" id="add">Add task</button></div></section>
+<p id="board-message" class="message" role="status" hidden></p>
+<div class="layout"><section class="board" aria-label="Projects board" id="board"></section><aside class="queue" aria-label="Ground task queue"><h2>Live queue</h2><div id="queue">Loading…</div><a href="/dashboards">Ground activity</a></aside></div>
+</main>
+<dialog id="detail" aria-labelledby="detail-title"><div id="detail-inner"></div></dialog>
+<script>
+const lanes = [["with-you","With you"],["ground","Ground running"],["waiting","With someone else"],["verified","Verified"],["needs-check","Needs a check"]];
+const statusLabels = Object.fromEntries(lanes);
+const $ = id => document.getElementById(id);
+const url = new URL(location.href);
+const entryKey = url.searchParams.get("k");
+if (entryKey) {
+  url.searchParams.delete("k");
+  history.replaceState(null, "", url);
+}
+const initialParams = new URLSearchParams(location.search);
+let space = initialParams.get("space") === "personal" ? "personal" : "work";
+let pendingItem = initialParams.get("item") || "";
+let state = {items:[],queue:[],agents:[],live:false};
+let selectedId = "";
+let returnFocus;
+let reading = 0;
+let captureKey = "";
+const messages = {
+  launch_unconfirmed: "Ground could not confirm receipt. Retry uses the same launch and will not start a second run.",
+  run_already_in_progress: "A Ground run is already in progress for this item.",
+  missing_workspace: "Add a Ground workspace before launching this task.",
+  stale_card: "This item changed. Close and reopen the card to load the latest copy.",
+  invalid_commitment: "Add a title and project or area. Source links must use HTTP or HTTPS.",
+  invalid_result: "Paste an HTTP or HTTPS link to the finished output.",
+  unauthorized: "Open Ground and sign in again.",
+  output_already_verified: "This item already has a verified result.",
+  invalid_origin: "Open this board directly in Ground before making changes."
+};
+function element(tag, value, css) {
+  const node = document.createElement(tag);
+  if (value) node.textContent = value;
+  if (css) node.className = css;
+  return node;
+}
+function button(text, click, css) {
+  const node = element("button",text,css);
+  node.type = "button";
+  node.addEventListener("click",click);
+  return node;
+}
+function link(title, href) {
+  const node = element("a",title);
+  node.href = href;
+  node.target = "_blank";
+  node.rel = "noopener noreferrer";
+  return node;
+}
+function showMessage(node,text) {
+  node.textContent = text;
+  node.hidden = !text;
+}
+async function api(path, options = {}) {
+  const headers = {"accept":"application/json"};
+  if (entryKey) headers["x-ground-board-key"] = entryKey;
+  if (options.data) {
+    headers["content-type"] = "application/json";
+    headers["x-ground-commitments-edit"] = "1";
+  }
+  const response = await fetch(path,{method:options.method || "GET",headers,body:options.data ? JSON.stringify(options.data) : undefined,credentials:"same-origin"});
+  const payload = await response.json().catch(()=>({}));
+  if (!response.ok) throw Error(messages[payload.error] || "Ground could not complete the request.");
+  return payload;
+}
+const dateLabel = value => value ? new Date(value).toLocaleString() : "";
+function renderBoard() {
+  const root = $("board");
+  root.replaceChildren();
+  const groups = new Map();
+  for (const item of state.items) {
+    if (!groups.has(item.project)) groups.set(item.project,[]);
+    groups.get(item.project).push(item);
+  }
+  $("work").setAttribute("aria-pressed",space === "work");
+  $("personal").setAttribute("aria-pressed",space === "personal");
+  $("summary").textContent = state.items.length ? state.items.length + (state.items.length === 1 ? " item" : " items") + (space === "work" ? " across clients and projects" : " across personal areas") : "Add an item from your latest triage pass.";
+  if (state.demo) $("summary").textContent += " · Private preview";
+  if (!groups.size) root.append(element("div",space === "work" ? "No work projects yet." : "No personal projects yet.","empty"));
+  else {
+    const grid = element("div","","grid");
+    grid.append(element("div",space === "work" ? "Client / project" : "Personal area","label"));
+    for (const [lane,label] of lanes) {
+      const header = element("div",label,"label");
+      header.append(element("small",String(state.items.filter(item=>item.status===lane).length)));
+      grid.append(header);
+    }
+    for (const [project,items] of groups) {
+      grid.append(element("div",project,"area"));
+      for (const [lane,label] of lanes) {
+        const cell = element("div","","cell");
+        cell.dataset.lane = lane;
+        cell.dataset.label = label;
+        for (const item of items.filter(x=>x.status===lane)) {
+          const tile = button(item.title,()=>openCard(item.id),"ticket");
+          tile.dataset.lane = lane;
+          tile.dataset.id = item.id;
+          const detail = lane === "verified" ? "Result available" : (lane === "ground" ? (["running","preparing"].includes(item.run?.status) ? "Running" : "Queued") : item.next);
+          if (detail) tile.append(element("small",detail));
+          cell.append(tile);
+          if (lane === "needs-check") cell.append(pickupControl(item.id));
+        }
+        grid.append(cell);
+      }
+    }
+    root.append(grid);
+  }
+  const queue = $("queue");
+  queue.replaceChildren();
+  if (!state.live) queue.append(element("p","Ground connection unavailable."));
+  else if (!state.queue.length) queue.append(element("p","Nothing running or queued in this view."));
+  else {
+    const list=element("ul");
+    for (const item of state.queue.slice(0,5)) {
+      const row = element("li");
+      const action = item.mission ? link(item.title,"/?mission="+encodeURIComponent(item.mission)) : button(item.title,()=>openCard(item.id));
+      row.append(action,element("small",item.phase === "queued" ? "Queued" : "Running"));
+      list.append(row);
+    }
+    queue.append(list);
+    if(state.queue.length>5)queue.append(element("p",String(state.queue.length-5)+" more on the board."));
+  }
+}
+async function refresh() {
+  const sequence = ++reading;
+  try {
+    const next = await api("/api/commitments?space="+space);
+    if (sequence !== reading) return;
+    const changed = JSON.stringify(next) !== JSON.stringify(state);
+    state = next;
+    if (changed || !$("board").firstChild) renderBoard();
+    if (!$("board-message").dataset.action) showMessage($("board-message"),"");
+    const item = state.items.find(x=>x.id===selectedId);
+    const flag = $("run-status");
+    if (flag && item) {
+      flag.textContent = statusLine(item);
+      const pickup = $("card-pickup");
+      if (pickup) pickup.hidden = item.status !== "needs-check";
+    }
+    if (pendingItem) {
+      const id = pendingItem;
+      pendingItem = "";
+      if (state.items.some(item => item.id === id)) openCard(id);
+      else showMessage($("board-message"),"This project item is unavailable in the selected view.");
+    }
+  } catch(error) {
+    if (sequence === reading) showMessage($("board-message"),error.message);
+  }
+}
+function switchSpace(next) {
+  if (space === next) return;
+  space = next; state = {items:[],queue:[],agents:[],live:false};
+  const locationUrl = new URL(location.href);
+  locationUrl.searchParams.set("space",next);
+  locationUrl.searchParams.delete("item");
+  pendingItem = "";
+  history.replaceState(null,"",locationUrl);
+  renderBoard(); void refresh();
+}
+function statusLine(item) {
+  if (!item.run) return statusLabels[item.status];
+  const status = item.run.status;
+  if (item.status === "needs-check" && ["running","queued","preparing"].includes(status)) return "Ground status unavailable. Last known: " + status;
+  const descriptions = {"retry":"Ground receipt unconfirmed","launching":"Checking Ground receipt","queued":"Queued in Ground","preparing":"Preparing in Ground","running":"Running in Ground","awaiting_followup":"Ground run needs a follow-up","succeeded":"Run succeeded. Verify and attach its output.","failed":"Ground run failed","cancelled":"Ground run cancelled","timed_out":"Ground run timed out"};
+  return item.status === "verified" ? "Output verified" : descriptions[status] || statusLabels[item.status];
+}
+function field(parent, name, label, value="", tag="input", type="text") {
+  const wrapper = element("label",label);
+  const node = element(tag);
+  node.name = name;
+  if (tag === "input") node.type = type;
+  node.value = value;
+  wrapper.append(node);
+  parent.append(wrapper);
+  return node;
+}
+function cardShell(title, kicker) {
+  const root=$("detail-inner");
+  root.replaceChildren();
+  const row=element("div","","card-head");
+  const left=element("div");
+  const heading=element("h2",title);heading.id="detail-title";
+  left.append(element("p",kicker,"eyebrow"),heading);
+  const close=button("×",closeCard,"close");
+  close.setAttribute("aria-label","Close card");
+  row.append(left,close);root.append(row);
+  return root;
+}
+function editor(root,item) {
+  const form=element("form","","form");
+  const row=element("div","","inline");
+  field(row,"project",space==="work" ? "Client or project" : "Area",item?.project).required=true;
+  field(row,"title","Project name",item?.title).required=true;
+  form.append(row);
+  field(form,"context","Additional context",item?.context,"textarea");
+  field(form,"source","Source link",item?.source,"input","url");
+  field(form,"next","Next move",item?.next);
+  field(form,"workspace","Ground workspace",item?.workspace || (state.demo ? "demo-sandbox" : ""));
+  const wrap=element("label","Who has the next move?");
+  const select=element("select");select.name="state";
+  for(const key of ["with-you","waiting","needs-check"]){const o=element("option",statusLabels[key]);o.value=key;select.append(o);}
+  select.value=item?.state||"with-you";wrap.append(select);form.append(wrap);
+  field(form,"prompt","Launch instructions",item?.prompt,"textarea");
+  const error=element("p","","card-error");error.hidden=true;error.setAttribute("role","status");
+  const submit=element("button",item ? "Save changes" : "Add project","primary");submit.type="submit";
+  const actions=element("div","","buttons");actions.append(submit);form.append(error,actions);
+  form.addEventListener("submit",async evt=>{
+    evt.preventDefault();submit.disabled=true;
+    const data=Object.fromEntries(new FormData(form));
+    try{
+      if(item) await api("/api/commitments/"+item.id,{method:"PATCH",data:{...data,revision:item.revision}});
+      else {
+        const result=await api("/api/commitments",{method:"POST",data:{items:[{...data,space,captureKey}]}});
+        selectedId=result.placements[0].id;
+      }
+      await refresh();showCard(selectedId);
+    }catch(e){showMessage(error,e.message);}finally{submit.disabled=false;}
+  });
+  root.append(form);
+}
+function closeCard() {
+  if (selectedId) history.replaceState(null,"",itemUrl(""));
+  $("detail").close();
+}
+function openNew() {
+  returnFocus = document.activeElement;
+  captureKey = crypto.randomUUID(); selectedId="";
+  const root=cardShell("New task",space==="work" ? "Work" : "Personal");
+  editor(root);
+  $("detail").showModal();
+}
+function openCard(id) {
+  returnFocus = document.activeElement;
+  selectedId=id;
+  history.replaceState(null,"",itemUrl(id));
+  showCard(id);
+  if (!$("detail").open) $("detail").showModal();
+}
+function itemUrl(id) {
+  const destination = new URL("/projects", location.origin);
+  destination.searchParams.set("space",space);
+  if (id) destination.searchParams.set("item",id);
+  return destination;
+}
+function pickupPrompt(item) {
+  const outputUrl = new URL("/api/commitments/"+encodeURIComponent(item.id)+"/run-output",location.origin);
+  return [
+    "Pick up this Ground Control project item and verify where it stands.",
+    "Item: "+item.title,
+    "Project: "+item.project+" ("+(item.space==="personal"?"Personal":"Work")+")",
+    "Ground card: "+itemUrl(item.id).href,
+    "Board state at copy: "+statusLine(item),
+    "Item last updated: "+dateLabel(item.updated),
+    item.context && "Saved context: "+item.context,
+    item.source && "Original source: "+item.source,
+    item.next && "Saved next move: "+item.next,
+    item.workspace && "Ground workspace: "+item.workspace,
+    item.run?.jobId && "Last known Ground run: "+item.run.jobId+" ("+item.run.status+")",
+    item.run?.jobId && "Ground run output: "+outputUrl.href,
+    item.result && "Recorded result: "+item.result,
+    item.verifiedAt && "Result last verified: "+dateLabel(item.verifiedAt),
+    item.prompt && "Saved launch instructions (for context):\n"+item.prompt,
+    "First check the live card and source, and inspect any existing Ground run before launching work. Establish what is verified, what is stale or missing, and who has the next move. Continue the next authorized step if the evidence supports it. Leave the latest state, source or finished output link, and next action on the card so the next session can resume."
+  ].filter(Boolean).join("\n\n");
+}
+function pickupControl(id) {
+  const wrap=element("div","","pickup-control");
+  const feedback=element("span","","pickup-feedback");
+  feedback.setAttribute("role","status");
+  const copy=button("Copy pickup prompt",async()=>{
+    const item=state.items.find(x=>x.id===id);
+    if(!item){feedback.textContent="This item is unavailable.";return;}
+    const prompt=pickupPrompt(item);
+    wrap.querySelector("textarea")?.remove();
+    try{
+      await navigator.clipboard.writeText(prompt);
+      feedback.textContent="Pickup prompt copied.";
+    }catch{
+      const fallback=element("textarea","","pickup-fallback");
+      fallback.readOnly=true;
+      fallback.value=prompt;
+      fallback.setAttribute("aria-label","Pickup prompt text");
+      wrap.append(fallback);
+      fallback.focus();
+      fallback.select();
+      feedback.textContent="Prompt selected. Use your clipboard shortcut to copy it.";
+    }
+  },"pickup-action");
+  const item=state.items.find(x=>x.id===id);
+  copy.setAttribute("aria-label","Copy pickup prompt for "+(item?.title||"this item"));
+  wrap.append(copy,feedback);
+  return wrap;
+}
+function launchPrompt(item) {
+  if (item.prompt) return item.prompt;
+  return ["Task: "+item.title,item.context&&"Context: "+item.context,item.next&&"Next move: "+item.next,item.source&&"Source: "+item.source,"Link to the finished output and explain how you verified it."].filter(Boolean).join("\n\n");
+}
+function cardSection(root,title,body) {
+  const section=element("section","","card-section");
+  section.append(element("h3",title));
+  if(body)section.append(element("p",body));
+  root.append(section);
+  return section;
+}
+function showCard(id) {
+  const item=state.items.find(x=>x.id===id);
+  if(!item){$("detail").close();return;}
+  const root=cardShell(item.title,item.project);
+  const stage=element("p",statusLine(item),"card-state");stage.id="run-status";stage.setAttribute("role","status");root.append(stage);
+  const pickup=pickupControl(id);pickup.id="card-pickup";pickup.classList.add("card-pickup");pickup.hidden=item.status!=="needs-check";root.append(pickup);
+  const context=cardSection(root,"Additional context",item.context || "Add context from the triage pass to make this item easier to resume.");
+  if(item.source)context.append(link("Open source",item.source));
+  context.append(element("p","Last updated "+dateLabel(item.updated)));
+  cardSection(root,"Next move",item.next || "Add a next move when it’s known.");
+  const error=element("p","","card-error");error.hidden=true;error.setAttribute("role","status");
+  const result=cardSection(root,"Finished output");
+  if(item.result){const output=link("Open result ↗",item.result);output.className="result-link";result.append(output,element("p","Verified "+dateLabel(item.verifiedAt)));}
+  else if(!["running","queued","preparing","awaiting_followup","launching","retry"].includes(item.run?.status)){
+    const form=element("form","","form");
+    const output=field(form,"result","Link to checked output","","input","url");output.required=true;
+    const attach=element("button","Verify and attach output","secondary");attach.type="submit";
+    form.append(attach);result.append(form);
+    form.addEventListener("submit",async evt=>{
+      evt.preventDefault();attach.disabled=true;
+      try{await api("/api/commitments/"+id+"/result",{method:"POST",data:{result:output.value,revision:item.revision}});await refresh();showCard(id);}
+      catch(e){showMessage(error,e.message);}finally{attach.disabled=false;}
+    });
+  }else result.append(element("p","The result will be linked here after verification."));
+  if(item.run?.jobId){
+    const run=cardSection(root,"Ground run",item.run.jobId);
+    run.append(link("View run output ↗","/api/commitments/"+id+"/run-output"),button("Refresh run status",async()=>{await refresh();showCard(id);},"secondary"));
+  }
+  if(!item.result && !["running","queued","preparing","awaiting_followup","launching"].includes(item.run?.status)){
+    const launch=cardSection(root,"Launch in Ground");
+    const details=element("details");details.open=true;
+    details.append(element("summary","Launch instructions"));
+    const form=element("form","","form");
+    const prompt=field(form,"prompt","Review or edit the prompt",launchPrompt(item),"textarea");
+    const label=element("label","Runner");
+    const agent=element("select");
+    for(const value of state.agents){const o=element("option",value==="mock"?"Ground demo runner":value==="codex"?(state.demo?"Ground preview runner":"Codex"):"Cursor");o.value=value;agent.append(o);}
+    label.append(agent);form.append(label);
+    const trigger=element("button",item.run?.status==="retry"?"Retry launch":"Launch task","primary");trigger.type="submit";
+    trigger.disabled=!state.agents.length || !state.live;
+    if(item.run?.status==="retry"){prompt.readOnly=true;agent.disabled=true;agent.value=item.run.agent;form.append(element("p","Retry reuses the first request."));}
+    form.append(trigger);details.append(form);launch.append(details);
+    form.addEventListener("submit",async evt=>{
+      evt.preventDefault();trigger.disabled=true;
+      try{await api("/api/commitments/"+id+"/launch",{method:"POST",data:{prompt:prompt.value,agent:agent.value,revision:item.revision}});await refresh();showCard(id);}
+      catch(e){await refresh();showMessage(error,e.message);}finally{trigger.disabled=!state.agents.length || !state.live;}
+    });
+  }
+  root.append(error,button("Edit project",()=>editor(cardShell("Edit project",item.project),item),"secondary"));
+}
+$("work").onclick=()=>switchSpace("work");
+$("personal").onclick=()=>switchSpace("personal");
+$("add").onclick=openNew;
+$("detail").addEventListener("close",()=>{const id=selectedId;selectedId="";if(id)history.replaceState(null,"",itemUrl(""));const restored=Array.from(document.querySelectorAll(".ticket")).find(x=>x.dataset.id===id);(restored || returnFocus)?.focus();});
+$("detail").addEventListener("cancel",()=>{if(selectedId)history.replaceState(null,"",itemUrl(""));});
+void refresh();setInterval(refresh,4500);
+</script>
+</body>
+</html>

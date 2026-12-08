@@ -1,0 +1,34 @@
+{
+  "name": "agent-control",
+  "private": true,
+  "version": "0.1.0",
+  "license": "PolyForm-Shield-1.0.0",
+  "description": "Personal agent control: ChatGPT coordinates Cursor, Kimi, and Codex on your Mac via owned MCP relay",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "postinstall": "bash ./scripts/fix-node-pty.sh",
+    "build": "npm run build -w @agent-control/shared && npm run build -w @agent-control/worker && npm run build -w @agent-control/relay",
+    "test": "npm run test -w @agent-control/shared && npm run test -w @agent-control/worker && npm run test -w @agent-control/relay",
+    "test:isolation": "npm run test:isolation -w @agent-control/worker",
+    "backfill:events": "node --import tsx packages/worker/src/backfill-cli.ts",
+    "worker": "npm run start -w @agent-control/worker",
+    "relay": "npm run start -w @agent-control/relay",
+    "typecheck": "npm run typecheck -w @agent-control/shared && npm run typecheck -w @agent-control/worker && npm run typecheck -w @agent-control/relay",
+    "test:release": "node --test scripts/check-release-safety.test.mjs",
+    "check:release": "node scripts/check-release-safety.mjs",
+    "stage:release-candidate": "node scripts/stage-release-candidate.mjs",
+    "check:dependency-licenses": "node scripts/check-dependency-licenses.mjs",
+    "bootstrap": "bash ./scripts/bootstrap.sh",
+    "setup:mac": "node scripts/setup-mac.mjs",
+    "test:menubar-runtime": "node scripts/test-menubar-runtime.mjs",
+    "yg3:login": "node --import tsx packages/relay/src/yg3-mcp/login-cli.ts",
+    "doctor": "node scripts/doctor.mjs",
+    "verify:local": "node scripts/verify-local.mjs",
+    "test:setup": "node --test scripts/doctor.test.mjs scripts/bootstrap.test.mjs scripts/verify-local.test.mjs scripts/load-local-env.test.mjs scripts/setup-mac.test.mjs scripts/worker-instance-lock.test.mjs scripts/groundcontrol-launchagents.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
