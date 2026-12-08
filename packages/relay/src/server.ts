@@ -22,6 +22,7 @@ import { WorkerHub } from "./worker-hub.js";
 import { registerTools } from "./mcp/tools.js";
 import { registerOwnerActionBridgeRejectionRoutes } from "./owner-action-bridge.js";
 import { registerDashboardRoutes } from "./dashboard-routes.js";
+import { registerWorkOutputRoutes } from "./work-output-routes.js";
 import { registerCommitmentsRoutes } from "./commitments.js";
 import { registerBoardExtensionRoutes } from "./board-extensions/routes.js";
 import { publicBoardFeedDemo } from "./board-extensions/public-demo.js";
@@ -324,6 +325,7 @@ export async function startRelay(cfg: RelayConfig): Promise<{
     }
   });
   registerDashboardRoutes(app, cfg, boardReadAuth, boardWriteAuth);
+  registerWorkOutputRoutes(app, cfg, hub, boardReadAuth);
   registerCommitmentsRoutes(app, cfg, (action, payload) => hub.request(
     action as Parameters<typeof hub.request>[0], payload, cfg.ownerId, 20_000,
   ));

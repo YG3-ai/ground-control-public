@@ -307,6 +307,7 @@ export type WorkerRpcMethod =
   | "submit_mission_plan"
   | "approve_mission"
   | "complete_mission"
+  | "list_work_output"
   | "get_mission_timeline"
   | "record_mission_deployment"
   | "submit_mission_review"

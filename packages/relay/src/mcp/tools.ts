@@ -964,7 +964,7 @@ export function registerTools(
 
   server.tool(
     "complete_mission",
-    "Mark mission done after owner release. Contract missions must be ready_for_review and pass the same evidence gates; set owner_release_authorized=true only after explicit owner consent to ship. Sets summary + markers and optional notify_owner banner.",
+    "Mark mission done after owner release. Contract missions must be ready_for_review and pass the same evidence gates; set owner_release_authorized=true only after explicit owner consent to ship. Optionally record a local person-hour estimate with a rationale and labels.",
     {
       mission_id: z.string().uuid(),
       summary: z.string().min(1).max(20_000),
@@ -976,6 +976,10 @@ export function registerTools(
         .boolean()
         .optional()
         .describe("Required for contract missions — explicit post-review ship consent"),
+      person_hours: z.number().nonnegative().max(100_000).optional(),
+      work_output_rationale: z.string().max(2_000).optional(),
+      client: z.string().max(200).nullable().optional(),
+      project: z.string().max(200).nullable().optional(),
     },
     async (args, extra) => {
       const ownerId = ownerFromAuth(extra, defaultOwnerId);
@@ -987,6 +991,10 @@ export function registerTools(
           markers: args.markers,
           notify: args.notify,
           ownerReleaseAuthorized: args.owner_release_authorized,
+          personHours: args.person_hours,
+          workOutputRationale: args.work_output_rationale,
+          client: args.client,
+          project: args.project,
         },
         ownerId,
       );

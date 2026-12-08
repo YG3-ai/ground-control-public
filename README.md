@@ -23,6 +23,7 @@ Start work from your phone. Ground Control hands missions to the right **local a
 - **Second brain** — Optional Markdown vault for notes, search, and capture (Obsidian works well; it is never required).
 - **YG3 connection** — Optionally sign into your own YG3 account from this Mac; credentials stay in your macOS Keychain.
 - **Work and Personal board** — Keep Today’s commitments, context, verified outputs, and safe local task launches together.
+- **Work Output** — Optionally keep local, owner-only person-hour estimates for completed missions, with no seeded records or external accounting integration.
 
 ## See it in action
 
@@ -77,7 +78,7 @@ Open the owner board at `http://127.0.0.1:8787/board` after relay and worker are
 | Reconnect your YG3 account | `npm run yg3:login` |
 | Relay + worker development | `npm run relay` and `npm run worker` |
 
-More: [docs/SETUP_MAC.md](docs/SETUP_MAC.md) · [YG3 connection](docs/YG3_MCP_INTEGRATION.md) · [macOS distribution](docs/MACOS_DISTRIBUTION.md) · [docs/OPERATOR_GUIDE.md](docs/OPERATOR_GUIDE.md) · [release notes](docs/RELEASE_NOTES.md)
+More: [docs/SETUP_MAC.md](docs/SETUP_MAC.md) · [Work Output](docs/WORK_OUTPUT.md) · [YG3 connection](docs/YG3_MCP_INTEGRATION.md) · [macOS distribution](docs/MACOS_DISTRIBUTION.md) · [docs/OPERATOR_GUIDE.md](docs/OPERATOR_GUIDE.md) · [release notes](docs/RELEASE_NOTES.md)
 
 ## Customize and contribute
 

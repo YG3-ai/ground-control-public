@@ -487,8 +487,20 @@ export class RelayClient {
             owner_release_authorized:
               msg.params.ownerReleaseAuthorized === true ||
               msg.params.owner_release_authorized === true,
+            person_hours:
+              msg.params.personHours == null
+                ? undefined
+                : Number(msg.params.personHours),
+            work_output_rationale:
+              msg.params.workOutputRationale == null
+                ? undefined
+                : String(msg.params.workOutputRationale),
+            client: msg.params.client == null ? null : String(msg.params.client),
+            project: msg.params.project == null ? null : String(msg.params.project),
           },
         );
+      case "list_work_output":
+        return this.service.listWorkOutput(ownerId);
       case "submit_mission_review":
         return this.service.submitMissionReview(
           ownerId,

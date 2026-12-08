@@ -70,6 +70,7 @@ import {
 import { buildOwnerControlPolicySurface } from "./owner-control-policy.js";
 import { openUrlInBrowser } from "./local/browser.js";
 import { startLocalControlServer } from "./local/control-server.js";
+import { WorkOutputStore } from "./work-output-store.js";
 import {
   MissionStore,
   MISSION_STATUSES,
@@ -143,6 +144,7 @@ export class WorkerService {
   readonly sessions: TerminalSessionManager;
   readonly approvals: ApprovalManager;
   readonly missions: MissionStore;
+  readonly workOutput: WorkOutputStore;
   readonly missionQueue: MissionQueueStore;
   readonly usage: UsageLedger;
   readonly clientRequests: ClientRequestStore;
@@ -217,6 +219,7 @@ export class WorkerService {
       ),
     );
     this.missionQueue = new MissionQueueStore(this.missions.db);
+    this.workOutput = new WorkOutputStore(this.missions.db);
     this.usage = new UsageLedger(
       join(resolve(opts.configRoot, opts.config.worker.data_dir), "usage.db"),
     );
@@ -1207,7 +1210,11 @@ export class WorkerService {
       );
     }
     try {
-      return this.missions.update(ownerId, id, patch);
+      const updated = this.missions.update(ownerId, id, patch);
+      if (cur.status === "done" && updated.status !== "done") {
+        this.workOutput.deactivateMission(ownerId, id);
+      }
+      return updated;
     } catch (err) {
       throw new AuthError(err instanceof Error ? err.message : String(err));
     }
@@ -1483,10 +1490,52 @@ export class WorkerService {
       markers?: Record<string, string | number | boolean | null>;
       notify?: boolean;
       owner_release_authorized?: boolean;
+      person_hours?: number;
+      work_output_rationale?: string;
+      client?: string | null;
+      project?: string | null;
     },
   ) {
     this.assertOwner(ownerId);
     const m = this.getMission(ownerId, id);
+    const hasWorkOutputFields =
+      input.work_output_rationale !== undefined ||
+      input.client !== undefined ||
+      input.project !== undefined;
+    if (input.person_hours === undefined && hasWorkOutputFields) {
+      throw new AuthError("work output labels and rationale require person_hours");
+    }
+    if (
+      input.person_hours !== undefined &&
+      (!Number.isFinite(input.person_hours) ||
+        input.person_hours < 0 ||
+        input.person_hours > 100_000 ||
+        !input.work_output_rationale?.trim())
+    ) {
+      throw new AuthError("person_hours requires a non-negative estimate and rationale");
+    }
+    const creditInput = (completedAt: string) => ({
+      owner_id: ownerId,
+      mission_id: id,
+      completion_key: `mission:${id}:${completedAt}`,
+      completed_at: completedAt,
+      hours: input.person_hours!,
+      rationale: input.work_output_rationale!.trim().slice(0, 2_000),
+      client: input.client?.trim().slice(0, 200) || null,
+      project: input.project?.trim().slice(0, 200) || null,
+      provenance: "mission_completion",
+    });
+    if (m.status === "done") {
+      if (input.person_hours === undefined) {
+        return { blocked: false as const, mission: m, work_output: null };
+      }
+      if (!m.completed_at) throw new AuthError("completed mission is missing its completion timestamp");
+      return {
+        blocked: false as const,
+        mission: m,
+        work_output: this.workOutput.upsert(creditInput(m.completed_at)),
+      };
+    }
     const gate = assertCanComplete(m, this.missionJobsMap(m), {
       ownerReleaseAuthorized: input.owner_release_authorized === true,
     });
@@ -1529,6 +1578,10 @@ export class WorkerService {
         supervision_wait_reason: null,
       },
     });
+    const workOutput =
+      input.person_hours === undefined
+        ? null
+        : this.workOutput.upsert(creditInput(updated.completed_at!));
     const queueEntry = this.missionQueue.getByMissionId(ownerId, id);
     if (
       queueEntry &&
@@ -1551,7 +1604,12 @@ export class WorkerService {
         input.summary.slice(0, 200),
       );
     }
-    return { blocked: false as const, mission: updated };
+    return { blocked: false as const, mission: updated, work_output: workOutput };
+  }
+
+  listWorkOutput(ownerId: string) {
+    this.assertOwner(ownerId);
+    return this.workOutput.list(ownerId);
   }
 
   async requestLocalApproval(input: {

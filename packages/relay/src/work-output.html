@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground Control · Work Output</title>
+<style>
+  :root{color-scheme:dark;font-family:ui-sans-serif,system-ui,sans-serif;background:#10151d;color:#ecf2fb}body{max-width:1100px;margin:0 auto;padding:28px 18px 48px}a{color:#9dd0ff}.muted{color:#a9b4c3}.filters,.cards{display:grid;gap:12px}.filters{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:24px 0}.card,section{background:#18212d;border:1px solid #29384b;border-radius:12px;padding:16px}.number{font-size:1.7rem;font-weight:700;margin-top:6px}label{display:grid;gap:5px;font-size:.9rem}input,button{font:inherit;padding:8px;border-radius:7px;border:1px solid #40516a;background:#10151d;color:inherit}button{background:#2369a5;cursor:pointer}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid #29384b}th{color:#a9b4c3;font-weight:600}#error{color:#ffb4ad}.empty{padding:16px 0;color:#a9b4c3}@media(max-width:600px){body{padding:18px 12px}th,td{padding:7px;font-size:.9rem}}
+</style>
+</head>
+<body>
+<a href="/board">← Ground Control</a>
+<h1>Work Output</h1>
+<p class="muted">Local person-hour estimates from completed work. This ledger begins empty and is visible only to the authenticated owner.</p>
+<form id="filters" class="filters">
+  <label>From <input name="from" type="date"></label>
+  <label>To <input name="to" type="date"></label>
+  <label>Client <input name="client" maxlength="200" placeholder="Any client"></label>
+  <label>Project <input name="project" maxlength="200" placeholder="Any project"></label>
+  <label>Ranking month <input name="month" type="month"></label>
+  <button type="submit">Apply filters</button>
+</form>
+<p id="error" role="alert"></p>
+<div class="cards" id="summary"></div>
+<section><h2>Recent daily output</h2><div id="daily"></div></section>
+<section><h2>Weekly output</h2><div id="weekly"></div></section>
+<section><h2>Monthly output</h2><div id="monthly"></div></section>
+<section><h2>Client ranking</h2><div id="ranking"></div></section>
+<section><h2>Entries</h2><div id="entries"></div></section>
+<script>
+const $=id=>document.getElementById(id);const form=$("filters");form.month.value=new Date().toISOString().slice(0,7);
+const hours=n=>`${Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2})} h`;
+const escape=value=>String(value??"").replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]));
+function table(columns,rows){if(!rows.length)return '<p class="empty">No entries match these filters.</p>';return `<table><thead><tr>${columns.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`}
+function series(target,points){$(target).innerHTML=table(["Period","Hours"],points.map(p=>`<tr><td>${p.key}</td><td>${hours(p.hours)}</td></tr>`));}
+async function load(){const params=new URLSearchParams();for(const [key,value] of new FormData(form)){if(String(value).trim())params.set(key,String(value).trim())}$("error").textContent="";try{const response=await fetch(`/api/work-output?${params}`,{credentials:"same-origin"});const data=await response.json();if(!response.ok)throw Error(data.error||"Could not load Work Output");$("summary").innerHTML=Object.entries(data.summary).map(([key,value])=>`<article class="card"><span class="muted">${escape(key==="unassigned_lifetime_hours"?"Internal / unassigned · lifetime hours":key[0].toUpperCase()+key.slice(1))}</span><div class="number">${hours(value)}</div></article>`).join("");series("daily",data.series.daily);series("weekly",data.series.weekly);series("monthly",data.series.monthly);$("ranking").innerHTML=table(["Client","Current month","Prior month","Change"],data.monthly_client_ranking.map(row=>`<tr><td>${escape(row.client)}</td><td>${hours(row.hours)}</td><td>${hours(row.prior_month_hours)}</td><td>${row.change>=0?"+":""}${hours(row.change)}</td></tr>`));$("entries").innerHTML=table(["Completed","Hours","Client / project","Rationale"],data.rows.map(row=>`<tr><td>${escape(row.completed_at.slice(0,10))}</td><td>${hours(row.hours)}</td><td>${escape([row.client,row.project].filter(Boolean).join(" / ")||"—")}</td><td>${escape(row.rationale)}</td></tr>`));}catch(error){$("error").textContent=error.message;}}
+form.addEventListener("submit",event=>{event.preventDefault();load()});load();
+</script>
+</body></html>
